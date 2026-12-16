@@ -378,7 +378,7 @@ st.markdown("""
     <p>© 2026 Salah Store</p>
 </div>
 """, unsafe_allow_html=True)
-```
+
 
 ## 2. أنشئ ملفاً ثانياً
 
