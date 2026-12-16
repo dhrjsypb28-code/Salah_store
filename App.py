@@ -1,411 +1,351 @@
 
 import streamlit as st
-import requests
 
 st.set_page_config(
-    page_title="Salah Store",
+    page_title="SALAH STORE",
     page_icon="🛍️",
     layout="wide"
 )
 
-# -----------------------------
-# تصميم المتجر
-# -----------------------------
-
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
 
 html, body, [class*="css"] {
     font-family: 'Cairo', sans-serif;
 }
 
 .stApp {
-    background: #f7f7f7;
-}
-
-header {
-    background: transparent;
-}
-
-.block-container {
-    padding-top: 2rem;
-    max-width: 1200px;
+    background-color: #f7f7f7;
 }
 
 .hero {
-    background: linear-gradient(120deg, #111827, #374151);
+    background: #111111;
     color: white;
     padding: 45px 25px;
-    border-radius: 22px;
+    border-radius: 18px;
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 25px;
 }
 
 .hero h1 {
     font-size: 42px;
-    font-weight: 800;
+    font-weight: 900;
 }
 
 .hero p {
-    font-size: 18px;
-    color: #e5e7eb;
+    color: #cccccc;
+    font-size: 17px;
 }
 
 .product-card {
     background: white;
+    padding: 15px;
     border-radius: 15px;
-    padding: 12px;
-    margin-bottom: 15px;
-    border: 1px solid #eeeeee;
+    margin-bottom: 10px;
 }
 
 .price {
+    color: #111111;
     font-size: 22px;
-    font-weight: bold;
-    color: #111827;
-}
-
-.stButton button {
-    background: #111827;
-    color: white;
-    border-radius: 10px;
-    border: none;
-    min-height: 42px;
-    font-weight: bold;
-}
-
-.stButton button:hover {
-    background: #374151;
-    color: white;
+    font-weight: 900;
 }
 
 .footer {
+    background: #111111;
+    color: white;
     text-align: center;
-    padding: 25px;
-    color: #777;
+    padding: 20px;
+    border-radius: 12px;
+    margin-top: 35px;
 }
 </style>
 """, unsafe_allow_html=True)
 
-# -----------------------------
-# المنتجات والأسعار
-# -----------------------------
 
-products = [
+PRODUCTS = [
     {
-        "name": "قميص أبيض كلاسيكي",
-        "price": 2500,
-        "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=800",
-        "description": "قميص بتصميم بسيط وأنيق."
+        "id": 1,
+        "name": "Urban Black Hoodie",
+        "category": "Sweatshirts",
+        "price": 4500,
+        "image": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=700"
     },
     {
-        "name": "سترة سوداء",
-        "price": 5500,
-        "image": "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800",
-        "description": "سترة عصرية للاستخدام اليومي."
+        "id": 2,
+        "name": "Classic White T-Shirt",
+        "category": "T-Shirts",
+        "price": 2200,
+        "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=700"
     },
     {
-        "name": "قميص رياضي",
-        "price": 3500,
-        "image": "https://images.unsplash.com/photo-1523398002811-999ca8dec234?w=800",
-        "description": "تصميم رياضي مريح."
-    },
-    {
-        "name": "حذاء رياضي",
+        "id": 3,
+        "name": "Streetwear Jacket",
+        "category": "Jackets",
         "price": 6500,
-        "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800",
-        "description": "حذاء رياضي بتصميم عصري."
+        "image": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=700"
+    },
+    {
+        "id": 4,
+        "name": "Casual Outfit",
+        "category": "Outfits",
+        "price": 5200,
+        "image": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=700"
+    },
+    {
+        "id": 5,
+        "name": "Modern Sneakers",
+        "category": "Shoes",
+        "price": 7800,
+        "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=700"
+    },
+    {
+        "id": 6,
+        "name": "Premium Shirt",
+        "category": "Shirts",
+        "price": 3500,
+        "image": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=700"
     }
 ]
 
 if "cart" not in st.session_state:
     st.session_state.cart = {}
 
-# -----------------------------
-# رأس المتجر
-# -----------------------------
+
+def add_to_cart(product, size):
+    key = str(product["id"]) + "_" + size
+
+    if key in st.session_state.cart:
+        st.session_state.cart[key]["quantity"] += 1
+    else:
+        st.session_state.cart[key] = {
+            "name": product["name"],
+            "price": product["price"],
+            "size": size,
+            "quantity": 1
+        }
+
+
+def remove_from_cart(key):
+    if key in st.session_state.cart:
+        del st.session_state.cart[key]
+
 
 st.markdown("""
 <div class="hero">
     <h1>SALAH STORE</h1>
-    <p>اكتشف أسلوبك. اختر أناقتك.</p>
-    <p>أحدث الملابس بتصاميم عصرية</p>
+    <p>YOUR STYLE. YOUR IDENTITY.</p>
+    <p>Discover the latest fashion collection.</p>
 </div>
 """, unsafe_allow_html=True)
 
-# -----------------------------
-# شريط التنقل
-# -----------------------------
 
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.write("🏠 الرئيسية")
-
-with col2:
-    st.write("👕 المنتجات")
-
-with col3:
-    st.write("🛒 سلة المشتريات")
+menu = st.radio(
+    "Navigation",
+    ["Home", "Shop", "Cart", "About"],
+    horizontal=True
+)
 
 st.divider()
 
-# -----------------------------
-# عرض المنتجات
-# -----------------------------
 
-st.header("✨ أحدث المنتجات")
-st.write("اختر المنتج الذي يعجبك وأضفه إلى سلة المشتريات.")
+if menu == "Home":
 
-columns = st.columns(2)
+    st.title("Welcome to SALAH STORE")
 
-for index, product in enumerate(products):
+    st.subheader("Discover your next favorite outfit.")
 
-    with columns[index % 2]:
+    col1, col2 = st.columns(2)
 
-        st.markdown('<div class="product-card">', unsafe_allow_html=True)
-
+    with col1:
         st.image(
-            product["image"],
+            "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=900",
             use_container_width=True
         )
 
-        st.subheader(product["name"])
-        st.write(product["description"])
-
-        st.markdown(
-            f'<p class="price">{product["price"]:,} دج</p>',
-            unsafe_allow_html=True
+    with col2:
+        st.markdown("### Fashion made simple")
+        st.write(
+            "Explore our collection of modern clothing "
+            "and find the style that suits you."
         )
+        st.write("Quality fashion. Modern design. Great style.")
 
-        size = st.selectbox(
-            "المقاس",
-            ["S", "M", "L", "XL", "XXL"],
-            key=f"size_{index}"
-        )
+        if st.button("Explore collection", use_container_width=True):
+            st.session_state.selected_menu = "Shop"
+            st.rerun()
 
-        if st.button(
-            "🛒 أضف إلى السلة",
-            key=f"add_{index}",
-            use_container_width=True
-        ):
+    st.subheader("Featured products")
 
-            cart_key = f"{product['name']}|{size}"
+    cols = st.columns(3)
 
-            if cart_key in st.session_state.cart:
-                st.session_state.cart[cart_key]["quantity"] += 1
-            else:
-                st.session_state.cart[cart_key] = {
-                    "name": product["name"],
-                    "price": product["price"],
-                    "size": size,
-                    "quantity": 1
-                }
+    for index, product in enumerate(PRODUCTS[:3]):
+        with cols[index]:
+            st.image(product["image"], use_container_width=True)
+            st.write("**" + product["name"] + "**")
+            st.write(str(product["price"]) + " DZD")
 
-            st.success("تمت إضافة المنتج إلى السلة!")
 
-        st.markdown('</div>', unsafe_allow_html=True)
+elif menu == "Shop":
 
-# -----------------------------
-# سلة المشتريات
-# -----------------------------
+    st.title("Our Collection")
+    st.write("Choose your favorite products.")
 
-st.divider()
-st.header("🛒 سلة المشتريات")
+    category = st.selectbox(
+        "Choose a category",
+        ["All", "T-Shirts", "Sweatshirts", "Jackets", "Outfits", "Shoes", "Shirts"]
+    )
 
-total = 0
+    if category == "All":
+        filtered_products = PRODUCTS
+    else:
+        filtered_products = [
+            p for p in PRODUCTS if p["category"] == category
+        ]
 
-if st.session_state.cart:
+    cols = st.columns(3)
 
-    for key, item in list(st.session_state.cart.items()):
+    for index, product in enumerate(filtered_products):
 
-        col1, col2, col3 = st.columns([3, 1, 1])
+        with cols[index % 3]:
 
-        with col1:
-            st.write(
-                f"**{item['name']}** — المقاس {item['size']}"
+            st.image(product["image"], use_container_width=True)
+
+            st.subheader(product["name"])
+
+            st.markdown(
+                '<p class="price">' + str(product["price"]) +
+                ' DZD</p>',
+                unsafe_allow_html=True
             )
 
-        with col2:
-            st.write(f"الكمية: {item['quantity']}")
+            size = st.selectbox(
+                "Size",
+                ["S", "M", "L", "XL"],
+                key="size_" + str(product["id"])
+            )
 
-        with col3:
-            if st.button("حذف", key=f"remove_{key}"):
-                del st.session_state.cart[key]
-                st.rerun()
+            if st.button(
+                "Add to cart",
+                key="add_" + str(product["id"]),
+                use_container_width=True
+            ):
+                add_to_cart(product, size)
+                st.success("Product added to cart!")
 
-        subtotal = item["price"] * item["quantity"]
-        total += subtotal
 
-        st.caption(f"المجموع: {subtotal:,} دج")
+elif menu == "Cart":
 
-    st.markdown(f"### الإجمالي: {total:,} دج")
+    st.title("Your Shopping Cart")
 
-    if st.button("إفراغ السلة"):
-        st.session_state.cart = {}
-        st.rerun()
+    if not st.session_state.cart:
 
-else:
-    st.info("سلة المشتريات فارغة. أضف بعض المنتجات أولاً.")
+        st.info("Your cart is empty. Visit the shop to add products.")
 
-# -----------------------------
-# إتمام الطلب
-# -----------------------------
+    else:
 
-st.divider()
-st.header("📦 إتمام الطلب")
+        total = 0
 
-if st.session_state.cart:
+        for key, item in list(st.session_state.cart.items()):
 
-    with st.form("checkout"):
+            col1, col2, col3 = st.columns([3, 1, 1])
 
-        customer_name = st.text_input("الاسم الكامل")
+            with col1:
+                st.write("**" + item["name"] + "**")
+                st.write("Size: " + item["size"])
 
-        phone = st.text_input("رقم الهاتف")
+            with col2:
+                st.write("Quantity: " + str(item["quantity"]))
+                st.write(str(item["price"] * item["quantity"]) + " DZD")
 
-        wilaya = st.selectbox(
-            "الولاية",
-            [
-                "الجزائر", "وهران", "قسنطينة", "البليدة",
-                "تيزي وزو", "سطيف", "باتنة", "بجاية",
-                "بومرداس", "تيبازة", "ولاية أخرى"
-            ]
-        )
+            with col3:
+                if st.button("Remove", key="remove_" + key):
+                    remove_from_cart(key)
+                    st.rerun()
 
-        address = st.text_area("العنوان بالتفصيل")
+            total += item["price"] * item["quantity"]
 
-        courier = st.selectbox(
-            "شركة التوصيل",
-            ["Yalidine", "ZR Express", "Maystro Delivery"]
-        )
+            st.divider()
 
-        payment = st.selectbox(
-            "طريقة الدفع",
-            ["الدفع عند الاستلام"]
-        )
+        st.subheader("Total: " + str(total) + " DZD")
 
-        confirm = st.form_submit_button(
-            "تأكيد الطلب",
-            use_container_width=True
-        )
+        if st.button("Clear cart"):
+            st.session_state.cart = {}
+            st.rerun()
 
-    if confirm:
+        st.subheader("Place your order")
 
-        if not customer_name or not phone or not address:
-            st.error("يرجى ملء جميع المعلومات.")
+        with st.form("order_form"):
 
-        elif not phone.isdigit() or len(phone) != 10:
-            st.error("رقم الهاتف يجب أن يتكون من 10 أرقام.")
+            customer_name = st.text_input("Full name")
 
-        else:
+            phone = st.text_input("Phone number")
 
-            order_message = f"""
-طلب جديد من SALAH STORE
+            wilaya = st.selectbox(
+                "Wilaya",
+                [
+                    "Alger", "Blida", "Tipaza", "Boumerdes",
+                    "Oran", "Constantine", "Other"
+                ]
+            )
 
-الاسم: {customer_name}
-الهاتف: {phone}
-الولاية: {wilaya}
-العنوان: {address}
+            address = st.text_area("Delivery address")
 
-المنتجات:
-"""
+            delivery = st.selectbox(
+                "Delivery company",
+                [
+                    "Yalidine",
+                    "ZR Express",
+                    "Maystro Delivery"
+                ]
+            )
 
-            for item in st.session_state.cart.values():
-                order_message += (
-                    f"\n{item['name']}"
-                    f" | المقاس: {item['size']}"
-                    f" | الكمية: {item['quantity']}"
-                    f" | السعر: {item['price'] * item['quantity']} دج"
-                )
+            payment = st.selectbox(
+                "Payment method",
+                ["Cash on delivery"]
+            )
 
-            order_message += f"""
+            submitted = st.form_submit_button(
+                "Confirm order",
+                use_container_width=True
+            )
 
-الإجمالي: {total} دج
-شركة التوصيل: {courier}
-الدفع: {payment}
+            if submitted:
 
-الحالة: بانتظار تأكيد البائع.
-"""
+                if not customer_name or not phone or not address:
+                    st.error("Please complete all required fields.")
 
-            try:
-                token = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
-                chat_id = st.secrets.get("TELEGRAM_CHAT_ID", "")
-            except Exception:
-                token = ""
-                chat_id = ""
-
-            if token and chat_id:
-
-                try:
-                    response = requests.post(
-                        f"https://api.telegram.org/bot{token}/sendMessage",
-                        data={
-                            "chat_id": chat_id,
-                            "text": order_message
-                        },
-                        timeout=15
+                else:
+                    st.success(
+                        "Your order details have been entered successfully."
                     )
 
-                    if response.ok:
-                        st.success("تم إرسال طلبك بنجاح!")
-                        st.session_state.cart = {}
-                    else:
-                        st.error("تعذر إرسال الطلب. حاول لاحقاً.")
+                    st.info(
+                        "This is a demonstration. Your order has not been "
+                        "sent to a delivery company or saved to a server."
+                    )
 
-                except requests.RequestException:
-                    st.error("حدث خطأ في الاتصال.")
 
-            else:
-                st.warning(
-                    "الطلب جاهز، لكن استقبال الطلبات غير مفعّل. "
-                    "يجب إعداد Telegram أولاً."
-                )
+elif menu == "About":
 
-else:
-    st.info("أضف منتجاً إلى السلة حتى تتمكن من إتمام الطلب.")
+    st.title("About SALAH STORE")
 
-# -----------------------------
-# نهاية المتجر
-# -----------------------------
+    st.write(
+        "SALAH STORE is an online fashion store concept "
+        "created to make shopping simple and enjoyable."
+    )
 
-st.divider()
+    st.subheader("Why choose us?")
+
+    st.write("Modern clothing collection")
+    st.write("Simple shopping experience")
+    st.write("Easy product selection")
+    st.write("Cash on delivery demonstration")
+
 
 st.markdown("""
 <div class="footer">
     <h3>SALAH STORE</h3>
-    <p>شكراً لزيارتكم متجرنا</p>
-    <p>© 2026 Salah Store</p>
+    <p>Thank you for visiting our store.</p>
 </div>
 """, unsafe_allow_html=True)
-
-
-## 2. أنشئ ملفاً ثانياً
-
-في GitHub أنشئ ملفاً جديداً باسم:
-
-`requirements.txt`
-
-واكتب داخله:
-
-```text
-streamlit
-requests
-```
-
-## 3. احفظ الملفات
-
-اضغط `Commit changes` لكل ملف حتى يتم حفظه في المستودع.
-
-## 4. تجهيز استقبال الطلبات
-
-## 5. نشر المتجر والحصول على الرابط
-
-<AsyncImage query="Streamlit Community Cloud deploy app GitHub repository deployment interface screenshot" aspectRatio="16:9" width="100%" />
-
-سنستخدم <Link url="https://share.streamlit.io/" title="Streamlit Community Cloud"/>:
-
-1. ادخل بحساب GitHub.
-2. اختر المستودع `Salah_store`.
-3. اختر الملف `app.py`.
-4. اضغط Deploy.
