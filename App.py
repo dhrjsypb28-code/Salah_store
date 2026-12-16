@@ -399,8 +399,6 @@ requests
 
 ## 4. تجهيز استقبال الطلبات
 
-عند إعداد Telegram، سنضيف بيانات البوت في إعدادات أسرار Streamlit Cloud، وليس داخل GitHub. لا تنشر رمز البوت أو بيانات الزبائن علناً.
-
 ## 5. نشر المتجر والحصول على الرابط
 
 <AsyncImage query="Streamlit Community Cloud deploy app GitHub repository deployment interface screenshot" aspectRatio="16:9" width="100%" />
